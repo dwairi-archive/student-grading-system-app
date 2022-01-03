@@ -1,20 +1,31 @@
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { applyMiddleware, combineReducers, createStore } from 'redux';
+import AppStackNavigator from './navigation/AppStackNavigator';
+import ReduxThunk from 'redux-thunk';
+import { Provider } from 'react-redux';
+import UserReducer from './store/reducers/UserReducer';
+import AuthReducer from './store/reducers/AuthReducer';
 
 export default function App() {
+
+  const rootReducer = combineReducers({
+    user: UserReducer,
+    auth: AuthReducer
+  });
+
+  const store = createStore(rootReducer, applyMiddleware(ReduxThunk));
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <Provider store={store}>
+      <NavigationContainer theme={DefaultTheme}>
+        <StatusBar style='auto'/>
+        <SafeAreaView style={{ flex: 1 }}>
+          <AppStackNavigator />
+        </SafeAreaView>
+      </NavigationContainer>
+    </Provider>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
